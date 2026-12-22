@@ -18,6 +18,26 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Preflight for Coco Cove Kart Rally: every file the entry ships must sit beside this program
+// before anything is copied to /output. The game is the ES-module canvas racer under game/, and
+// the four captures are the staged grid, race, items and finish scenes listed in shots.json.
+const requiredEntryFiles = [
+  'game/index.html',
+  'game/src/main.js',
+  'game/src/config.js',
+  'game/src/track.js',
+  'game/src/race.js',
+  'screenshots/1-grid.jpg',
+  'screenshots/2-race.jpg',
+  'screenshots/3-items.jpg',
+  'screenshots/4-finish.jpg',
+];
+const missingEntryFiles = requiredEntryFiles.filter((relative) => !existsSync(join(here, relative)));
+if (missingEntryFiles.length > 0) {
+  console.error(`Coco Cove Kart Rally is missing: ${missingEntryFiles.join(', ')}`);
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
